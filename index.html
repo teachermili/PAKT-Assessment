@@ -351,10 +351,7 @@ footer {
   <div class="notice" style="background:#eaf2f9; color:#193b63;">
   <strong>Research Instrument – Expert Review</strong>
   <br><br>
-  This assessment is currently undergoing expert
-  review and validation. Reviewers may use the
-  designated participant code to access and
-  evaluate the assessment.
+  RP1 review and rehearsal only. Enter EXPERT001–EXPERT003, SUPERVISOR, TESTING1–TESTING3 or a fictional student code 001–060. Do not enter actual student data. Use the same code in PAKT, MSEQ and AlgeBridge.
 </div>
 
   <label class="field" for="participant">
@@ -362,7 +359,7 @@ footer {
   </label>
 
   <input type="text" id="participant"
-    placeholder="Example: TEST001"
+    placeholder="Example: TESTING1 or 001"
     maxlength="40">
 
   <label class="field" for="studentClass">
@@ -370,9 +367,14 @@ footer {
   </label>
 
   <input type="text" id="studentClass"
-    placeholder="Enter your class"
+    placeholder="Fictional class or Expert Review"
     maxlength="40">
 
+  <label class="field" for="assessmentPhase">Assessment stage</label>
+<select id="assessmentPhase" style="width:100%;padding:12px;border:1px solid #b9c8c3;border-radius:10px;font:inherit;margin:8px 0 18px">
+  <option value="PRE">Pre-test / before intervention</option>
+  <option value="POST">Post-test / after intervention</option>
+</select>
   <button class="start" onclick="startTest()">
     Start Assessment
   </button>
@@ -451,8 +453,7 @@ footer {
   <p id="completionMessage"></p>
 
   <div class="notice">
-    This is a prototype. Your answers have not
-    been sent to a research database.
+    Your response is recorded only when the database confirms success.
   </div>
 
 </section>
@@ -1141,7 +1142,19 @@ window.addEventListener("beforeunload", function(event) {
 const PAKT_ENDPOINT =
   "https://script.google.com/macros/s/AKfycbz2p1BUP5J818nPbQ8yjeM17s8fGDf1pSTxfd4ayaxy8VtdETvFFOo6FrBHs_W_YME1/exec";
 
+function demoIdentity(code) {
+  if (/^EXPERT00[1-3]$/.test(code) || code === "SUPERVISOR") return "REVIEW";
+  if (/^TESTING[1-3]$/.test(code)) return "TEST";
+  if (/^\d{3}$/.test(code) && +code >= 1 && +code <= 60) return "REHEARSAL";
+  return "";
+}
+function defaultClass(code) {
+  const kind=demoIdentity(code);
+  return kind==="REVIEW" ? "Expert Review" : kind==="TEST" ? "Testing" : +code<=30 ? "Experimental Rehearsal" : "Control Rehearsal";
+}
+
 const originalStartTest = window.startTest;
+let selectedPhase="PRE", selectedParticipant="", selectedClass="";
 
 // VALIDATE TEST PARTICIPANT
 
@@ -1153,16 +1166,19 @@ window.startTest = function() {
   const studentClass =
     el("studentClass").value.trim();
 
-  if (!/^TEST[A-Z0-9-]{1,40}$/.test(code)) {
-    alert("Please enter a fictional participant code, such as TEST002.");
+  if (!demoIdentity(code)) {
+    alert("Use EXPERT001–EXPERT003, SUPERVISOR, TESTING1–TESTING3 or a rehearsal code 001–060.");
     return;
   }
-
-  if (!/^[A-Za-z0-9][A-Za-z0-9 .-]{0,39}$/.test(studentClass)) {
-    alert("Please enter a valid class.");
+  if (!studentClass) el("studentClass").value = defaultClass(code);
+  if (!/^[A-Za-z0-9][A-Za-z0-9 .-]{0,39}$/.test(el("studentClass").value.trim())) {
+    alert("Please enter a valid fictional class or review label.");
     return;
   }
-
+  selectedParticipant=code;
+  selectedClass=el("studentClass").value.trim();
+  selectedPhase=el("assessmentPhase").value;
+  el("participant").value=code;
   return originalStartTest();
 };
 
@@ -1222,11 +1238,10 @@ window.submitTest = function(automatic) {
 
   const payload = {
 
-    participant:
-      el("participant").value.trim().toUpperCase(),
-
-    studentClass:
-      el("studentClass").value.trim(),
+    participant: selectedParticipant,
+    studentClass: selectedClass,
+    phase: selectedPhase,
+    action: "submit",
 
     duration: duration,
 
@@ -1238,7 +1253,7 @@ window.submitTest = function(automatic) {
 
   try {
     sessionStorage.setItem(
-      "PAKT_LAST_TEST",
+      "PAKT_LAST_REHEARSAL",
       JSON.stringify(payload)
     );
   } catch (error) {
