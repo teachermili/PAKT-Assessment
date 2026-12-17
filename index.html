@@ -1,0 +1,1135 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PAKT | Algebraic Knowledge Assessment</title>
+
+<script>
+window.MathJax = {
+  tex: {
+    inlineMath: [['\\(', '\\)']],
+    displayMath: [['\\[', '\\]']]
+  }
+};
+</script>
+
+<script defer
+src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js">
+</script>
+
+<style>
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: #f0f4f8;
+  color: #203047;
+  font-family: Arial, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+header {
+  background: #142d4e;
+  color: white;
+  padding: 32px 20px;
+  text-align: center;
+}
+
+header h1 {
+  font-size: 38px;
+  letter-spacing: 5px;
+  margin: 0;
+}
+
+header h2 {
+  font-size: 19px;
+  font-weight: normal;
+  margin: 8px 0;
+}
+
+header p {
+  font-size: 14px;
+  color: #c6d9eb;
+  margin: 0;
+}
+
+.container {
+  max-width: 850px;
+  margin: 30px auto;
+  padding: 0 16px;
+}
+
+.card {
+  background: white;
+  padding: 30px;
+  border-radius: 14px;
+  box-shadow: 0 4px 18px #142d4e10;
+  margin-bottom: 20px;
+}
+
+h2 {
+  color: #142d4e;
+}
+
+header h2 {
+  color: white;
+}
+
+.info {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 12px;
+  margin: 24px 0;
+}
+
+.info div {
+  background: #edf4fa;
+  padding: 18px 8px;
+  text-align: center;
+  border-radius: 10px;
+}
+
+.info strong {
+  display: block;
+  font-size: 24px;
+  color: #142d4e;
+}
+
+label.field {
+  display: block;
+  font-weight: bold;
+  margin-top: 18px;
+}
+
+input[type=text] {
+  width: 100%;
+  padding: 13px;
+  font-size: 16px;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  margin: 8px 0;
+}
+
+button {
+  background: #193b63;
+  color: white;
+  border: none;
+  border-radius: 8px;
+  padding: 13px 22px;
+  font-size: 15px;
+  cursor: pointer;
+  font-weight: bold;
+}
+
+button:hover {
+  background: #285781;
+}
+
+button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.start {
+  width: 100%;
+  margin-top: 24px;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.status {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.timer {
+  background: #e9f0f8;
+  color: #142d4e;
+  padding: 10px 18px;
+  border-radius: 8px;
+  font-weight: bold;
+  font-variant-numeric: tabular-nums;
+}
+
+.progress {
+  height: 8px;
+  background: #e2e8f0;
+  border-radius: 20px;
+  overflow: hidden;
+  margin: 20px 0;
+}
+
+.progress-bar {
+  height: 100%;
+  background: #2c7a7b;
+  width: 0;
+  transition: width 0.3s;
+}
+
+.section-title {
+  color: #37618a;
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  letter-spacing: 1px;
+}
+
+.question-title {
+  font-size: 19px;
+  margin-top: 16px;
+}
+
+.equation {
+  font-size: 21px;
+  padding: 16px 0;
+  overflow-x: auto;
+}
+
+.condition {
+  color: #64748b;
+  font-size: 16px;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 16px;
+  border: 1px solid #d6e0ea;
+  border-radius: 10px;
+  margin: 12px 0;
+  cursor: pointer;
+  overflow-x: auto;
+}
+
+.option:hover {
+  background: #f0f6fc;
+}
+
+.option.selected {
+  background: #e7f0fa;
+  border: 2px solid #285781;
+}
+
+.option input {
+  accent-color: #193b63;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.option-math {
+  font-size: 19px;
+}
+
+.navigation {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.secondary {
+  background: #e5edf5;
+  color: #142d4e;
+}
+
+.secondary:hover {
+  background: #d3e0ee;
+}
+
+.question-grid {
+  display: grid;
+  grid-template-columns: repeat(10, 1fr);
+  gap: 8px;
+}
+
+.question-grid button {
+  background: #e8edf3;
+  color: #142d4e;
+  padding: 10px 0;
+  border: 2px solid transparent;
+}
+
+.question-grid button.answered {
+  background: #d5eee8;
+  color: #166353;
+}
+
+.question-grid button.current {
+  border-color: #193b63;
+}
+
+.notice {
+  padding: 14px;
+  border-radius: 8px;
+  background: #fff5dd;
+  font-size: 14px;
+}
+
+footer {
+  text-align: center;
+  color: #64748b;
+  padding: 20px;
+  font-size: 12px;
+}
+
+@media(max-width:600px) {
+  .card {
+    padding: 20px;
+  }
+
+  .question-grid {
+    grid-template-columns: repeat(6, 1fr);
+  }
+
+  header h2 {
+    font-size: 16px;
+  }
+
+  .equation {
+    font-size: 18px;
+  }
+
+  .option-math {
+    font-size: 17px;
+  }
+}
+
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>PAKT</h1>
+  <h2>Prerequisite Algebraic Knowledge Test</h2>
+  <p>Form Four Additional Mathematics</p>
+</header>
+
+<main class="container">
+
+<section id="welcome" class="card">
+
+  <h2>Assessment Instructions</h2>
+
+  <div class="info">
+    <div>
+      <strong>30</strong>
+      Questions
+    </div>
+    <div>
+      <strong>60</strong>
+      Minutes
+    </div>
+    <div>
+      <strong>30</strong>
+      Marks
+    </div>
+  </div>
+
+  <ol>
+    <li>Answer all 30 questions.</li>
+    <li>Select ONE answer for each question.</li>
+    <li>Each correct answer carries one mark.</li>
+    <li>Calculators are not allowed.</li>
+    <li>Use a separate sheet of paper for working.</li>
+    <li>Review your answers before submitting.</li>
+  </ol>
+
+  <div class="notice">
+    Prototype only. Use a fictional participant
+    code when testing this website.
+    Research data collection is not connected yet.
+  </div>
+
+  <label class="field" for="participant">
+    Participant Code
+  </label>
+
+  <input type="text" id="participant"
+    placeholder="Example: TEST001"
+    maxlength="40">
+
+  <label class="field" for="studentClass">
+    Class
+  </label>
+
+  <input type="text" id="studentClass"
+    placeholder="Enter your class"
+    maxlength="40">
+
+  <button class="start" onclick="startTest()">
+    Start Assessment
+  </button>
+
+</section>
+
+<section id="assessment" class="hidden">
+
+  <div class="card">
+
+    <div class="status">
+      <strong id="questionCounter"></strong>
+      <div class="timer" id="timer">60:00</div>
+    </div>
+
+    <div class="progress">
+      <div class="progress-bar"
+        id="progressBar"></div>
+    </div>
+
+    <div id="sectionName"
+      class="section-title"></div>
+
+    <div id="questionTitle"
+      class="question-title"></div>
+
+    <div id="equation"
+      class="equation"></div>
+
+    <div id="condition"
+      class="condition"></div>
+
+    <div id="options"></div>
+
+    <div class="navigation">
+      <button id="previous"
+        class="secondary"
+        onclick="move(-1)">
+        Previous
+      </button>
+
+      <button id="next"
+        onclick="move(1)">
+        Next
+      </button>
+    </div>
+
+  </div>
+
+  <div class="card">
+
+    <h3>Question Navigator</h3>
+
+    <p id="answeredCount"></p>
+
+    <div id="questionGrid"
+      class="question-grid"></div>
+
+    <p style="font-size:13px">
+      Green = Answered | Grey = Unanswered
+    </p>
+
+    <button class="start"
+      onclick="submitTest(false)">
+      Submit Assessment
+    </button>
+
+  </div>
+
+</section>
+
+<section id="completed" class="card hidden">
+
+  <h2>Assessment Completed</h2>
+
+  <p id="completionMessage"></p>
+
+  <div class="notice">
+    This is a prototype. Your answers have not
+    been sent to a research database.
+  </div>
+
+</section>
+
+</main>
+
+<footer>
+  PAKT | Research Instrument Prototype
+</footer>
+
+<script>
+
+const L = String.raw;
+
+const sections = [
+  "Section A: Algebraic Expressions",
+  "Section B: Expansion",
+  "Section C: Factorisation",
+  "Section D: Algebraic Fractions",
+  "Section E: Rearranging Formulae",
+  "Section F: Solving Algebraic Equations"
+];
+
+const questions = [
+
+  // SECTION A
+
+  [
+    "Simplify.",
+    L`8x-3y-5x+7y`,
+    [
+      L`3x-4y`,
+      L`3x+4y`,
+      L`13x+4y`,
+      L`3x+10y`
+    ]
+  ],
+
+  [
+    "Simplify.",
+    L`3(2a-5b)-2(4a-3b)`,
+    [
+      L`2a-9b`,
+      L`-2a-21b`,
+      L`-2a-9b`,
+      L`14a-9b`
+    ]
+  ],
+
+  [
+    "Given that p = −2 and q = 3, evaluate.",
+    L`2p^2-3pq-q^2`,
+    [
+      L`17`,
+      L`-19`,
+      L`1`,
+      L`35`
+    ]
+  ],
+
+  [
+    "Simplify.",
+    L`2x(3x-4)-3x(x-5)+2(1-x)`,
+    [
+      L`3x^2+7x+2`,
+      L`9x^2-25x+2`,
+      L`3x^2-5x+2`,
+      L`3x^2+5x+2`
+    ]
+  ],
+
+  [
+    "A student obtains −2x + 10. Identify the correct simplified expression.",
+    L`-2[3x-(2x-5)]`,
+    [
+      L`-2x-10`,
+      L`-10x+10`,
+      L`2x-10`,
+      L`-10x-10`
+    ]
+  ],
+
+  // SECTION B
+
+  [
+    "Expand.",
+    L`-3(2x-5)`,
+    [
+      L`-6x-15`,
+      L`6x-15`,
+      L`-6x+15`,
+      L`-6x+5`
+    ]
+  ],
+
+  [
+    "Expand and simplify.",
+    L`(3x-2)(2x+5)`,
+    [
+      L`6x^2+19x-10`,
+      L`6x^2+11x-10`,
+      L`6x^2+11x+10`,
+      L`6x^2-11x-10`
+    ]
+  ],
+
+  [
+    "Expand and simplify.",
+    L`(2a-3b)^2`,
+    [
+      L`4a^2+9b^2`,
+      L`4a^2-6ab+9b^2`,
+      L`4a^2-9b^2`,
+      L`4a^2-12ab+9b^2`
+    ]
+  ],
+
+  [
+    "Expand and simplify.",
+    L`(2x-3)^2-(x+4)(x-4)`,
+    [
+      L`3x^2-12x+25`,
+      L`3x^2-12x-7`,
+      L`3x^2+25`,
+      L`5x^2-12x-7`
+    ]
+  ],
+
+  [
+    "Expand and simplify.",
+    L`2(x-3)(x+4)-(x-2)^2`,
+    [
+      L`x^2-2x-28`,
+      L`x^2+6x-20`,
+      L`x^2+6x-28`,
+      L`3x^2-2x-28`
+    ]
+  ],
+
+  // SECTION C
+
+  [
+    "Factorise completely.",
+    L`15x^2y-20xy^2`,
+    [
+      L`5xy(3x-4y)`,
+      L`5x(3x-4y)`,
+      L`5xy(3x+4y)`,
+      L`5y(3x-4y)`
+    ]
+  ],
+
+  [
+    "Factorise.",
+    L`6x^2+x-2`,
+    [
+      L`(3x-2)(2x+1)`,
+      L`(6x-1)(x+2)`,
+      L`(3x+2)(2x-1)`,
+      L`(3x-1)(2x+2)`
+    ]
+  ],
+
+  [
+    "Factorise completely.",
+    L`18a^2-8b^2`,
+    [
+      L`2(3a-2b)^2`,
+      L`2(3a-2b)(3a+2b)`,
+      L`(9a-4b)(2a+2b)`,
+      L`2(9a-4b)(a+b)`
+    ]
+  ],
+
+  [
+    "Factorise completely.",
+    L`6x^3-7x^2-3x`,
+    [
+      L`x(3x-1)(2x+3)`,
+      L`x(6x+1)(x-3)`,
+      L`x(3x+1)(2x+3)`,
+      L`x(3x+1)(2x-3)`
+    ]
+  ],
+
+  [
+    "Factorise completely.",
+    L`4x^2-12xy+9y^2-25`,
+    [
+      L`(2x-3y-5)(2x-3y+5)`,
+      L`(2x+3y-5)(2x+3y+5)`,
+      L`(2x-3y-5)^2`,
+      L`(4x-3y-5)(x-3y+5)`
+    ]
+  ],
+
+  // SECTION D
+
+  [
+    "Simplify.",
+    L`\frac{18a^3b^2}{24a^2b}`,
+    [
+      L`\frac{3a^2b}{4}`,
+      L`\frac{4ab}{3}`,
+      L`\frac{3ab}{4}`,
+      L`\frac{3a}{4b}`
+    ],
+    L`a\ne0,\quad b\ne0`
+  ],
+
+  [
+    "Simplify.",
+    L`\frac{3}{2x}-\frac{2}{3x}`,
+    [
+      L`\frac{1}{6x}`,
+      L`\frac{5}{6x}`,
+      L`\frac{5}{5x}`,
+      L`\frac{13}{6x}`
+    ],
+    L`x\ne0`
+  ],
+
+  [
+    "Simplify.",
+    L`\frac{2x^2-8}{x^2-x-2}`,
+    [
+      L`\frac{2(x-2)}{x+1}`,
+      L`\frac{x+2}{x+1}`,
+      L`\frac{2(x+2)}{x-1}`,
+      L`\frac{2(x+2)}{x+1}`
+    ],
+    L`x\ne2,-1`
+  ],
+
+  [
+    "Simplify.",
+    L`\frac{x^2-9}{x^2+x-6}
+    \times\frac{x+3}{x-3}`,
+    [
+      L`\frac{x+3}{x-2}`,
+      L`\frac{x-3}{x-2}`,
+      L`\frac{x+3}{x+2}`,
+      L`\frac{x-2}{x+3}`
+    ],
+    L`x\ne-3,2,3`
+  ],
+
+  [
+    "Express as a single fraction in its simplest form.",
+    L`\frac{2}{x-1}-\frac{3}{x+2}`,
+    [
+      L`\frac{5-x}{(x-1)(x+2)}`,
+      L`\frac{x+7}{(x-1)(x+2)}`,
+      L`\frac{7-x}{(x-1)(x+2)}`,
+      L`\frac{-1}{(x-1)(x+2)}`
+    ],
+    L`x\ne1,-2`
+  ],
+
+  // SECTION E
+
+  [
+    "Make x the subject of the formula.",
+    L`y=3x-2a`,
+    [
+      L`x=\frac{y-2a}{3}`,
+      L`x=\frac{y+2a}{3}`,
+      L`x=3y+2a`,
+      L`x=\frac{2a-y}{3}`
+    ]
+  ],
+
+  [
+    "Make b the subject of the formula.",
+    L`P=\frac{2a+3b}{5}`,
+    [
+      L`b=\frac{5P+2a}{3}`,
+      L`b=\frac{P-2a}{15}`,
+      L`b=\frac{3P-2a}{5}`,
+      L`b=\frac{5P-2a}{3}`
+    ]
+  ],
+
+  [
+    "Make x the subject of the formula.",
+    L`p=a(x-b)+cx`,
+    [
+      L`x=\frac{p+ab}{a+c}`,
+      L`x=\frac{p-ab}{a+c}`,
+      L`x=\frac{p+b}{a+c}`,
+      L`x=\frac{p+ab}{a-c}`
+    ],
+    L`a+c\ne0`
+  ],
+
+  [
+    "Make x the subject of the formula.",
+    L`y=\frac{3x-2}{x+4}`,
+    [
+      L`x=\frac{4y-2}{3-y}`,
+      L`x=\frac{4y+2}{y+3}`,
+      L`x=\frac{4y+2}{3-y}`,
+      L`x=\frac{2-4y}{3-y}`
+    ],
+    L`x\ne-4,\quad y\ne3`
+  ],
+
+  [
+    "Make r the subject of the formula.",
+    L`P=\frac{q(r-s)}{r+t}`,
+    [
+      L`r=\frac{qs-Pt}{q-P}`,
+      L`r=\frac{Pt+qs}{q-P}`,
+      L`r=\frac{Pt+qs}{P+q}`,
+      L`r=\frac{Pt-qs}{q-P}`
+    ],
+    L`r+t\ne0,\quad q\ne P`
+  ],
+
+  // SECTION F
+
+  [
+    "Solve the equation.",
+    L`4x-7=2x+9`,
+    [
+      L`x=1`,
+      L`x=-8`,
+      L`x=4`,
+      L`x=8`
+    ]
+  ],
+
+  [
+    "Solve the equation.",
+    L`3(2x-5)-2(x+4)=9`,
+    [
+      L`x=8`,
+      L`x=4`,
+      L`x=-8`,
+      L`x=6`
+    ]
+  ],
+
+  [
+    "Solve the equation.",
+    L`\frac{2x-1}{3}+
+    \frac{x+2}{4}=5`,
+    [
+      L`x=4`,
+      L`x=\frac{62}{11}`,
+      L`x=\frac{58}{11}`,
+      L`x=\frac{58}{7}`
+    ]
+  ],
+
+  [
+    "Solve the equation.",
+    L`\frac{2x-3}{4}-
+    \frac{x+5}{6}=
+    \frac{x-1}{3}`,
+    [
+      L`x=15`,
+      L`\text{No solution}`,
+      L`x=-15`,
+      L`\text{All real values of }x`
+    ]
+  ],
+
+  [
+    "Solve the equation.",
+    L`\frac{3}{x-1}=
+    \frac{2}{x+3}`,
+    [
+      L`x=11`,
+      L`x=-7`,
+      L`x=7`,
+      L`x=-11`
+    ],
+    L`x\ne1,-3`
+  ]
+
+];
+
+// ASSESSMENT ENGINE
+
+let current = 0;
+let answers = Array(questions.length).fill(null);
+let deadline;
+let timerInterval;
+let started = false;
+let finished = false;
+
+const letters = ["A", "B", "C", "D"];
+
+function el(id) {
+  return document.getElementById(id);
+}
+
+async function startTest() {
+
+  if (started) return;
+
+  const participant =
+    el("participant").value.trim();
+
+  const studentClass =
+    el("studentClass").value.trim();
+
+  if (!participant || !studentClass) {
+    alert("Please enter your participant code and class.");
+    return;
+  }
+
+  if (!window.MathJax ||
+      !MathJax.startup ||
+      !MathJax.startup.promise) {
+    alert("Mathematical formatting is still loading. Please try again.");
+    return;
+  }
+
+  try {
+    await MathJax.startup.promise;
+  } catch(error) {
+    alert("Unable to load mathematical formatting. Please refresh.");
+    return;
+  }
+
+  if (started) return;
+
+  started = true;
+
+  el("welcome").classList.add("hidden");
+  el("assessment").classList.remove("hidden");
+
+  deadline = Date.now() + 60 * 60 * 1000;
+
+  showQuestion();
+
+  timerInterval = setInterval(updateTimer, 1000);
+
+  updateTimer();
+}
+
+function updateTimer() {
+
+  const remaining = Math.max(
+    0,
+    Math.ceil((deadline - Date.now()) / 1000)
+  );
+
+  const minutes = Math.floor(remaining / 60);
+  const seconds = remaining % 60;
+
+  el("timer").textContent =
+    String(minutes).padStart(2, "0") +
+    ":" +
+    String(seconds).padStart(2, "0");
+
+  if (remaining <= 300) {
+    el("timer").style.color = "#b91c1c";
+  }
+
+  if (remaining === 0) {
+    submitTest(true);
+  }
+}
+
+function showQuestion() {
+
+  const q = questions[current];
+
+  if (window.MathJax && MathJax.typesetClear) {
+    MathJax.typesetClear([
+      el("equation"),
+      el("condition"),
+      el("options")
+    ]);
+  }
+
+  el("questionCounter").textContent =
+    "Question " + (current + 1) +
+    " of " + questions.length;
+
+  el("sectionName").textContent =
+    sections[Math.floor(current / 5)];
+
+  el("questionTitle").textContent =
+    (current + 1) + ". " + q[0];
+
+  el("equation").textContent =
+    "\\[" + q[1] + "\\]";
+
+  el("condition").textContent =
+    q[3] ? "where \\(" + q[3] + "\\)" : "";
+
+  el("options").replaceChildren();
+
+  q[2].forEach(function(option, i) {
+
+    const label = document.createElement("label");
+
+    label.className = "option";
+
+    if (answers[current] === letters[i]) {
+      label.classList.add("selected");
+    }
+
+    const radio = document.createElement("input");
+
+    radio.type = "radio";
+    radio.name = "answer";
+    radio.value = letters[i];
+
+    radio.checked =
+      answers[current] === letters[i];
+
+    radio.addEventListener("change", function() {
+      selectAnswer(i);
+    });
+
+    const letter = document.createElement("strong");
+    letter.textContent = letters[i] + ".";
+
+    const equation = document.createElement("span");
+
+    equation.className = "option-math";
+
+    equation.textContent =
+      "\\(\\displaystyle " + option + "\\)";
+
+    label.append(radio, letter, equation);
+
+    el("options").appendChild(label);
+
+  });
+
+  el("previous").disabled = current === 0;
+
+  el("next").disabled =
+    current === questions.length - 1;
+
+  updateNavigator();
+
+  if (window.MathJax && MathJax.typesetPromise) {
+    MathJax.typesetPromise([
+      el("equation"),
+      el("condition"),
+      el("options")
+    ]).catch(console.error);
+  }
+
+}
+
+function selectAnswer(index) {
+
+  if (finished) return;
+
+  answers[current] = letters[index];
+
+  document.querySelectorAll(".option")
+    .forEach(function(option, i) {
+
+      option.classList.toggle(
+        "selected",
+        i === index
+      );
+
+    });
+
+  updateNavigator();
+}
+
+function move(direction) {
+
+  const target = current + direction;
+
+  if (target >= 0 && target < questions.length) {
+
+    current = target;
+
+    showQuestion();
+
+    window.scrollTo({
+      top: 0,
+      behavior: "smooth"
+    });
+
+  }
+}
+
+function updateNavigator() {
+
+  const answered =
+    answers.filter(a => a !== null).length;
+
+  el("answeredCount").textContent =
+    answered + " of " +
+    questions.length + " questions answered";
+
+  el("progressBar").style.width =
+    (answered / questions.length * 100) + "%";
+
+  el("questionGrid").replaceChildren();
+
+  questions.forEach(function(q, i) {
+
+    const button = document.createElement("button");
+
+    button.textContent = i + 1;
+
+    if (answers[i] !== null) {
+      button.classList.add("answered");
+    }
+
+    if (i === current) {
+      button.classList.add("current");
+    }
+
+    button.addEventListener("click", function() {
+
+      current = i;
+
+      showQuestion();
+
+      window.scrollTo({
+        top: 0,
+        behavior: "smooth"
+      });
+
+    });
+
+    el("questionGrid").appendChild(button);
+
+  });
+
+}
+
+function submitTest(automatic) {
+
+  if (finished) return;
+
+  const unanswered =
+    answers.filter(a => a === null).length;
+
+  if (!automatic) {
+
+    const message = unanswered > 0
+      ? "You have " + unanswered +
+        " unanswered questions. Submit anyway?"
+      : "Are you sure you want to submit your assessment?";
+
+    if (!confirm(message)) return;
+
+  }
+
+  finished = true;
+
+  clearInterval(timerInterval);
+
+  el("assessment").classList.add("hidden");
+  el("completed").classList.remove("hidden");
+
+  el("completionMessage").textContent =
+    automatic
+      ? "Time is up. Your prototype assessment has ended."
+      : "Thank you for completing the prototype assessment.";
+
+  window.scrollTo(0, 0);
+}
+
+window.addEventListener("beforeunload", function(event) {
+
+  if (started && !finished) {
+    event.preventDefault();
+    event.returnValue = "";
+  }
+
+});
+
+</script>
+
+</body>
+</html>
