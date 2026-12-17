@@ -1131,5 +1131,139 @@ window.addEventListener("beforeunload", function(event) {
 
 </script>
 
+<script>
+
+// PAKT GOOGLE SHEETS CONNECTION
+
+const PAKT_ENDPOINT =
+  "https://script.google.com/macros/s/AKfycbz2p1BUP5J818nPbQ8yjeM17s8fGDf1pSTxfd4ayaxy8VtdETvFFOo6FrBHs_W_YME1/exec";
+
+const originalStartTest = window.startTest;
+
+// VALIDATE TEST PARTICIPANT
+
+window.startTest = function() {
+
+  const code = el("participant")
+    .value.trim().toUpperCase();
+
+  const studentClass =
+    el("studentClass").value.trim();
+
+  if (!/^TEST[A-Z0-9-]{1,40}$/.test(code)) {
+    alert("Please enter a fictional participant code, such as TEST002.");
+    return;
+  }
+
+  if (!/^[A-Za-z0-9][A-Za-z0-9 .-]{0,39}$/.test(studentClass)) {
+    alert("Please enter a valid class.");
+    return;
+  }
+
+  return originalStartTest();
+};
+
+// SEND RESPONSES TO GOOGLE SHEETS
+
+function sendPAKTResponse(payload) {
+
+  const form = document.createElement("form");
+
+  form.method = "POST";
+  form.action = PAKT_ENDPOINT;
+  form.target = "_self";
+  form.style.display = "none";
+
+  const input = document.createElement("input");
+
+  input.type = "hidden";
+  input.name = "payload";
+  input.value = JSON.stringify(payload);
+
+  form.appendChild(input);
+  document.body.appendChild(form);
+
+  form.submit();
+}
+
+// REPLACE THE PROTOTYPE SUBMISSION FUNCTION
+
+window.submitTest = function(automatic) {
+
+  if (!started || finished) return;
+
+  const unanswered =
+    answers.filter(a => a === null).length;
+
+  if (!automatic) {
+
+    const message = unanswered > 0
+
+      ? "You have " + unanswered +
+        " unanswered questions. Submit anyway?"
+
+      : "Are you sure you want to submit your assessment?";
+
+    if (!confirm(message)) return;
+  }
+
+  const duration = Math.min(
+    3600,
+    Math.max(
+      0,
+      Math.floor(
+        (Date.now() - (deadline - 3600000)) / 1000
+      )
+    )
+  );
+
+  const payload = {
+
+    participant:
+      el("participant").value.trim().toUpperCase(),
+
+    studentClass:
+      el("studentClass").value.trim(),
+
+    duration: duration,
+
+    answers: answers.slice()
+
+  };
+
+  // TEMPORARY BACKUP
+
+  try {
+    sessionStorage.setItem(
+      "PAKT_LAST_TEST",
+      JSON.stringify(payload)
+    );
+  } catch (error) {
+    console.warn("Temporary backup unavailable.");
+  }
+
+  finished = true;
+
+  clearInterval(timerInterval);
+
+  el("assessment").classList.add("hidden");
+  el("completed").classList.remove("hidden");
+
+  el("completionMessage").textContent =
+    "Sending your response. Please wait for confirmation.";
+
+  const notice =
+    el("completed").querySelector(".notice");
+
+  if (notice) {
+    notice.textContent =
+      "Your response is confirmed only when the database displays a success message.";
+  }
+
+  sendPAKTResponse(payload);
+};
+
+</script>
+
 </body>
 </html>
